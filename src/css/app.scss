@@ -234,6 +234,55 @@ body {
   }
 }
 
+.app-toolbar {
+  min-height: 72px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.user-name {
+  color: #f5f5f5;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .app-toolbar {
+    padding: 0 12px;
+  }
+
+  .brand-box__title {
+    font-size: 15px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .user-name {
+    display: none;
+  }
+}
+
+
+
 
 .q-menu {
   background: #17181a !important;

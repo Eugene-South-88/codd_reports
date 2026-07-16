@@ -5,7 +5,12 @@ import {
     QIcon,
     QDate,
     QPopupProxy,
-    QSelect
+    QSelect,
+    QDialog,
+    QCard,
+    QCardSection,
+    QCardActions,
+    QSpace
 } from 'quasar'
 import {
     QLayout,
@@ -45,7 +50,12 @@ app.use(Quasar, {
         QDate,
         QPopupProxy,
         QIcon,
-        QSelect
+        QSelect,
+        QDialog,
+        QCard,
+        QCardSection,
+        QCardActions,
+        QSpace
     }
 })
 

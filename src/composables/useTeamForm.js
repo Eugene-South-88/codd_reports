@@ -1,4 +1,5 @@
 import { computed, onMounted, reactive } from 'vue'
+import { useAuth } from './useAuth'
 import { Notify, date as quasarDate } from 'quasar'
 
 import { teamStatsApi } from '../api/teamStatsApi.js'
@@ -9,6 +10,7 @@ function getTodayDate() {
 }
 
 export function useTeamForm() {
+  const { isAuthenticated } = useAuth()
   const form = reactive({
     date: getTodayDate(),
     workers: ['', '', '', ''],
@@ -48,6 +50,27 @@ export function useTeamForm() {
   async function loadWorkers() {
     state.isLoadingWorkers = true
 
+    async function loadWorkers() {
+      if (!isAuthenticated.value) {
+        state.workerOptions = []
+        return
+      }
+
+      state.isLoadingWorkers = true
+
+      try {
+        state.workerOptions = await workersApi.getAll()
+      } catch (error) {
+        Notify.create({
+          type: 'negative',
+          message: 'Не удалось загрузить список электромонтеров'
+        })
+        console.error(error)
+      } finally {
+        state.isLoadingWorkers = false
+      }
+    }
+
     try {
       state.workerOptions = await workersApi.getAll()
     } catch (error) {
@@ -73,6 +96,14 @@ export function useTeamForm() {
     }
 
     state.isSaving = true
+
+    if (!isAuthenticated.value) {
+      Notify.create({
+        type: 'warning',
+        message: 'Для отправки отчета необходимо войти'
+      })
+      return
+    }
 
     try {
       await teamStatsApi.save({

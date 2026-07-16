@@ -111,14 +111,15 @@
           />
 
           <q-btn
-            type="submit"
-            unelevated
-            no-caps
-            color="orange-8"
-            text-color="black"
-            class="submit-button"
-            :loading="state.isSaving"
-            label="Сохранить"
+              type="submit"
+              unelevated
+              no-caps
+              color="orange-8"
+              text-color="black"
+              class="submit-button"
+              :loading="state.isSaving"
+              :disable="!isAuthenticated"
+              :label="isAuthenticated ? 'Сохранить' : 'Войдите для отправки'"
           />
         </q-form>
       </section>
@@ -127,8 +128,10 @@
 </template>
 
 <script setup>
-import {useTeamForm} from "../composables/useTeamForm.js";
-import CounterField from "../components/CounterField.vue";
+import CounterField from '../components/CounterField.vue'
+import { useTeamForm } from '../composables/useTeamForm'
+import { useAuth } from '../composables/useAuth'
 
-const {form, state, completionRate, submit, increment, decrement, getOptionsFor} = useTeamForm();
+const { form, state, completionRate, submit, increment, decrement, getOptionsFor } = useTeamForm()
+const { isAuthenticated } = useAuth()
 </script>
