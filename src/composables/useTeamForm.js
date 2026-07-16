@@ -1,4 +1,4 @@
-import { computed, onMounted, reactive } from 'vue'
+import { computed, onMounted, reactive, watch } from 'vue'
 import { useAuth } from './useAuth'
 import { Notify, date as quasarDate } from 'quasar'
 
@@ -9,11 +9,27 @@ function getTodayDate() {
   return quasarDate.formatDate(Date.now(), 'DD.MM.YYYY')
 }
 
+function isWorkerSelected(worker) {
+  return Boolean(worker && worker.value && worker.label)
+}
+
+function buildWorkerPayload(worker) {
+  return {
+    id: worker.value,
+    value: worker.label
+  }
+}
+
+function createEmptyWorkers() {
+  return [null, null, null, null]
+}
+
 export function useTeamForm() {
   const { isAuthenticated } = useAuth()
+
   const form = reactive({
     date: getTodayDate(),
-    workers: ['', '', '', ''],
+    workers: createEmptyWorkers(),
     inspected: 0,
     restored: 0
   })
@@ -33,47 +49,42 @@ export function useTeamForm() {
     return Number(normalized.toFixed(1))
   })
 
-  const selectedWorkers = computed(() => form.workers.filter(Boolean))
+  const selectedWorkerIds = computed(() =>
+      form.workers
+          .filter(isWorkerSelected)
+          .map((worker) => worker.value)
+  )
+
+  function resetWorkersSelection() {
+    form.workers = createEmptyWorkers()
+  }
 
   function getOptionsFor(index) {
-    const currentValue = form.workers[index]
+    const currentWorker = form.workers[index]
+    const currentWorkerId = currentWorker?.value ?? null
 
     return state.workerOptions.filter((option) => {
-      if (option.value === currentValue) {
+      if (option.value === currentWorkerId) {
         return true
       }
 
-      return !selectedWorkers.value.includes(option.value)
+      return !selectedWorkerIds.value.includes(option.value)
     })
   }
 
   async function loadWorkers() {
-    state.isLoadingWorkers = true
-
-    async function loadWorkers() {
-      if (!isAuthenticated.value) {
-        state.workerOptions = []
-        return
-      }
-
-      state.isLoadingWorkers = true
-
-      try {
-        state.workerOptions = await workersApi.getAll()
-      } catch (error) {
-        Notify.create({
-          type: 'negative',
-          message: 'Не удалось загрузить список электромонтеров'
-        })
-        console.error(error)
-      } finally {
-        state.isLoadingWorkers = false
-      }
+    if (!isAuthenticated.value) {
+      state.workerOptions = []
+      resetWorkersSelection()
+      return
     }
+
+    state.isLoadingWorkers = true
 
     try {
       state.workerOptions = await workersApi.getAll()
     } catch (error) {
+      state.workerOptions = []
       Notify.create({
         type: 'negative',
         message: 'Не удалось загрузить список электромонтеров'
@@ -85,7 +96,15 @@ export function useTeamForm() {
   }
 
   async function submit() {
-    const filledWorkers = form.workers.filter(Boolean)
+    if (!isAuthenticated.value) {
+      Notify.create({
+        type: 'warning',
+        message: 'Для отправки отчета необходимо войти'
+      })
+      return
+    }
+
+    const filledWorkers = form.workers.filter(isWorkerSelected)
 
     if (filledWorkers.length === 0) {
       Notify.create({
@@ -97,18 +116,10 @@ export function useTeamForm() {
 
     state.isSaving = true
 
-    if (!isAuthenticated.value) {
-      Notify.create({
-        type: 'warning',
-        message: 'Для отправки отчета необходимо войти'
-      })
-      return
-    }
-
     try {
       await teamStatsApi.save({
         date: form.date,
-        workers: filledWorkers,
+        workers: filledWorkers.map(buildWorkerPayload),
         inspected: Number(form.inspected),
         restored: Number(form.restored),
         completionRate: completionRate.value
@@ -139,7 +150,21 @@ export function useTeamForm() {
     }
   }
 
-  onMounted(loadWorkers)
+  watch(isAuthenticated, async (value) => {
+    if (value) {
+      await loadWorkers()
+      return
+    }
+
+    state.workerOptions = []
+    resetWorkersSelection()
+  })
+
+  onMounted(async () => {
+    if (isAuthenticated.value) {
+      await loadWorkers()
+    }
+  })
 
   return {
     form,

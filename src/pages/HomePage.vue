@@ -68,23 +68,21 @@
 
           <div class="workers-grid">
             <q-select
-              v-for="(worker, index) in form.workers"
-              :key="index"
-              v-model="form.workers[index]"
-              :options="getOptionsFor(index)"
-              :label="`Электромонтер ${index + 1}`"
-              outlined
-              color="orange-8"
-              label-color="grey-5"
-              bg-color="grey-10"
-              input-class="text-white"
-              option-label="label"
-              option-value="value"
-              emit-value
-              map-options
-              clearable
-              behavior="menu"
-              :loading="state.isLoadingWorkers"
+                v-for="(worker, index) in form.workers"
+                :key="index"
+                v-model="form.workers[index]"
+                :options="getOptionsFor(index)"
+                :label="`Электромонтер ${index + 1}`"
+                outlined
+                color="orange-8"
+                label-color="grey-5"
+                bg-color="grey-10"
+                input-class="text-white"
+                option-label="label"
+                option-value="value"
+                clearable
+                behavior="menu"
+                :loading="state.isLoadingWorkers"
             >
               <template #no-option>
                 <q-item>
