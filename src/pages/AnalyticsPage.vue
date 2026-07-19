@@ -44,7 +44,7 @@
         <th>Сотрудники</th>
         <th>Обследовано</th>
         <th>Восстановлено</th>
-        <th>Процент</th>
+<!--        <th>Процент</th>-->
       </tr>
       </thead>
 
@@ -54,7 +54,7 @@
         <td>{{ formatWorkers(report.workers) }}</td>
         <td>{{ report.inspected }}</td>
         <td>{{ report.restored }}</td>
-        <td>{{ report.completionRate }}</td>
+<!--        <td>{{ report.completionRate }}</td>-->
       </tr>
       </tbody>
     </table>
