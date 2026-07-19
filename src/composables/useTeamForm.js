@@ -122,7 +122,7 @@ export function useTeamForm() {
         workers: filledWorkers.map(buildWorkerPayload),
         inspected: Number(form.inspected),
         restored: Number(form.restored),
-        completionRate: completionRate.value
+        // completionRate: completionRate.value
       })
 
       Notify.create({

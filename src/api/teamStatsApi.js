@@ -3,6 +3,21 @@ import { useAuth } from '../composables/useAuth'
 
 const RESOURCE_PATH = '/reports.json'
 
+function toDateKey(dateString) {
+  if (!dateString || typeof dateString !== 'string') {
+    return ''
+  }
+
+  const parts = dateString.split('.')
+
+  if (parts.length !== 3) {
+    return ''
+  }
+
+  const [day, month, year] = parts
+  return `${year}-${month}-${day}`
+}
+
 export const teamStatsApi = {
   async save(payload) {
     const { waitForAuthReady, isAuthenticated, refreshIdToken, currentUser } = useAuth()
@@ -17,6 +32,7 @@ export const teamStatsApi = {
 
     const report = {
       ...payload,
+      dateKey: payload.dateKey || toDateKey(payload.date),
       createdAt: new Date().toISOString(),
       createdBy: {
         uid: currentUser.value?.uid ?? '',

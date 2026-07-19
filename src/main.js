@@ -10,9 +10,7 @@ import {
     QCard,
     QCardSection,
     QCardActions,
-    QSpace
-} from 'quasar'
-import {
+    QSpace,
     QLayout,
     QHeader,
     QToolbar,
@@ -21,7 +19,9 @@ import {
     QForm,
     QInput,
     QBtn,
-    QBadge
+    QBadge,
+    QItem,
+    QItemSection
 } from 'quasar'
 
 import '@quasar/extras/material-icons/material-icons.css'
@@ -38,6 +38,15 @@ app.use(router)
 app.use(Quasar, {
     plugins: { Notify },
     components: {
+        QIcon,
+        QDate,
+        QPopupProxy,
+        QSelect,
+        QDialog,
+        QCard,
+        QCardSection,
+        QCardActions,
+        QSpace,
         QLayout,
         QHeader,
         QToolbar,
@@ -47,15 +56,8 @@ app.use(Quasar, {
         QInput,
         QBtn,
         QBadge,
-        QDate,
-        QPopupProxy,
-        QIcon,
-        QSelect,
-        QDialog,
-        QCard,
-        QCardSection,
-        QCardActions,
-        QSpace
+        QItem,
+        QItemSection
     }
 })
 
